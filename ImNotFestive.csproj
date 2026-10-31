@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>ImNotFestive</RootNamespace>
+        <AssemblyName>ImNotFestive</AssemblyName>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <OutputType>Library</OutputType>
+        <OutputPath>bin\$(Configuration)\$(ProjectName)\$(AssemblyName)\</OutputPath>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <!-- Don't put this PC's folder path into the built DLL. -->
+        <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="SPTarkov.Common" Version="4.1.0" />
+        <PackageReference Include="SPTarkov.DI" Version="4.1.0" />
+        <PackageReference Include="SPTarkov.Reflection" Version="4.1.0" />
+        <PackageReference Include="SPTarkov.Server.Core" Version="4.1.0" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <ModOutputDir>$(ServerDir)\user\mods\$(AssemblyName)</ModOutputDir>
+        <Version>1.0.0</Version>
+    </PropertyGroup>
+
+    <!-- Copies the mod into a server when one is given: dotnet build -p:ServerDir="<SPT folder>\SPT_Runtime" -->
+    <Target Name="DeployToServer" AfterTargets="AfterBuild" Condition=" '$(ServerDir)' != '' ">
+        <MakeDir Directories="$(ModOutputDir)"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOutputDir)" />
+    </Target>
+</Project>
