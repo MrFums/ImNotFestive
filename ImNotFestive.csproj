@@ -22,7 +22,7 @@
 
     <PropertyGroup>
         <ModOutputDir>$(ServerDir)\user\mods\$(AssemblyName)</ModOutputDir>
-        <Version>1.0.0</Version>
+        <Version>1.1.0</Version>
     </PropertyGroup>
 
     <!-- Copies the mod into a server when one is given: dotnet build -p:ServerDir="<SPT folder>\SPT_Runtime" -->
