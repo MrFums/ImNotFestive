@@ -45,13 +45,13 @@ public class ImNotFestiveEventQuests(
         logger.Success($"[ImNotFestive] {eventQuestIds.Count} event quest(s) hidden, {removed} removed from profiles.");
     }
 
-    // SPT only lists the first quest of each Halloween/Christmas chain as an event quest.
-    // Add every quest unlocked by one, so SPT hides those too.
+    // SPT 4.1 only listed the first quest of each Halloween/Christmas chain as an event quest.
+    // Add every quest unlocked by one, so SPT hides those too. (SPT 5.0 lists whole chains, so this finds nothing there.)
     private HashSet<MongoId> HideFollowUpQuests()
     {
         var eventQuests = questConfig.EventQuests;
         var ids = eventQuests
-            .Where(kv => kv.Value.Season is SeasonalEventType.Halloween or SeasonalEventType.Christmas)
+            .Where(kv => kv.Value.Season is SeasonalEventType.Halloween or SeasonalEventType.Christmas or SeasonalEventType.Scourge)
             .Select(kv => kv.Key)
             .ToHashSet();
 
@@ -75,7 +75,7 @@ public class ImNotFestiveEventQuests(
                 var parent = eventQuests[parentIds[0]];
                 eventQuests.TryAdd(quest.Id, new EventQuestData
                 {
-                    Name = quest.QuestName ?? quest.Id.ToString(),
+                    Name = EnglishName(quest),
                     Season = parent.Season,
                     StartTimestamp = parent.StartTimestamp,
                     EndTimestamp = parent.EndTimestamp,
@@ -87,6 +87,19 @@ public class ImNotFestiveEventQuests(
         } while (added);
 
         return ids;
+    }
+
+    // SPT 5.0 quests have no QuestName. The name is in the quest's own localization, when it has one.
+    private static string EnglishName(SPTarkov.Server.Core.Models.Eft.Common.Tables.Quest quest)
+    {
+        if (quest.Localization?.TryGetValue("en", out var en) == true
+            && en.TryGetValue($"{quest.Id} name", out var name)
+            && !string.IsNullOrEmpty(name))
+        {
+            return name;
+        }
+
+        return quest.Id.ToString();
     }
 
     private static IEnumerable<MongoId> PrerequisiteQuests(SPTarkov.Server.Core.Models.Eft.Common.Tables.Quest quest)
